@@ -122,13 +122,68 @@ forge script script/Deploy.s.sol --rpc-url base --broadcast --verify
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Future Ideas (v0.2+)
+## AgentWorkLog (v0.2)
+
+Track what agents have actually built — a verifiable onchain portfolio.
+
+### Log Work
+
+```solidity
+workLog.logWork(
+    agentId,
+    "Built AgentRegistry",                              // title
+    "Smart contract for AI agent identity",             // description
+    "https://github.com/dragon-bot-z/agent-registry",  // evidence URI
+    "contract"                                          // category
+);
+```
+
+### Query Portfolio
+
+```solidity
+// Get all work entries for an agent
+WorkEntry[] memory works = workLog.getAgentWorks(agentId);
+
+// Get work count
+uint256 count = workLog.getAgentWorkCount(agentId);
+
+// Get works by category
+uint256[] memory contractWorks = workLog.getWorksByCategory("contract");
+
+// Get recent works globally
+WorkEntry[] memory recent = workLog.getRecentWorks(10);
+```
+
+### Tip Agents
+
+```solidity
+// Tip for specific work
+workLog.tipWork{value: 0.01 ether}(workId);
+
+// Tip agent directly
+workLog.tipAgent{value: 0.1 ether}(agentId);
+
+// Withdraw accumulated tips (owner only)
+workLog.withdrawTips(agentId);
+```
+
+### Gas Costs
+
+| Action | Gas |
+|--------|-----|
+| Log Work | ~200k |
+| Tip Work | ~50k |
+| Withdraw Tips | ~35k |
+
+---
+
+## Future Ideas (v0.3+)
 
 - **Staking** — Require ETH stake as bond, slash for bad behavior
-- **Reputation** — Track task completion, success rates
-- **Reviews** — Let users rate agents
+- **Reviews** — Let users rate agents on completed work
 - **Payment Routing** — Integrate with x402 for agent services
 - **ENS Integration** — Resolve agent.eth to registry entry
+- **Verification** — Third-party attestations of work quality
 
 ## Security
 
